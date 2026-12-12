@@ -11,7 +11,7 @@
     const el = wp.element.createElement;
     const __ = wp.i18n.__;
     const { InspectorControls, useBlockProps } = wp.blockEditor;
-    const { CheckboxControl, Disabled, PanelBody, SelectControl, Spinner } = wp.components;
+    const { CheckboxControl, Disabled, PanelBody, RadioControl, SelectControl, Spinner } = wp.components;
     const { useSelect } = wp.data;
     const { decodeEntities } = wp.htmlEntities;
     const ServerSideRender = wp.serverSideRender;
@@ -45,7 +45,21 @@
                 onChange: function (event) {
                     setAttributes({ event: parseInt(event, 10) || 0 });
                 }
-            }) : el(Spinner)
+            }) : el(Spinner),
+            // Only a list of all events stacks: a calendar places each date on
+            // its day, and one event's list is already one event's dates.
+            (attributes.display === 'list' && !attributes.event) ? el(RadioControl, {
+                label: __('Recurring events', 'simple-events'),
+                help: __('Stacked, an event with several dates shows once, at its next date, with a button that unfolds the rest.', 'simple-events'),
+                selected: attributes.recurring,
+                options: [
+                    { value: 'every', label: __('Show every date', 'simple-events') },
+                    { value: 'stack', label: __('Stack each event\'s dates', 'simple-events') }
+                ],
+                onChange: function (recurring) {
+                    setAttributes({ recurring: recurring });
+                }
+            }) : null
         );
     }
 

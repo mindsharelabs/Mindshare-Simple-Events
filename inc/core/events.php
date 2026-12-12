@@ -26,6 +26,8 @@ class mindEventCalendar {
     private $admin_view = false;
     private $offset = 0;
     private $last_front_list_query = null;
+    /** Lists: one card per event, at its next date, with its other dates folded under it. */
+    private $stack_recurring = false;
     /** Keeps mini calendar template ids unique when a page has several. */
     private $mini_id_prefix = '';
     private $classes = array(
@@ -126,6 +128,15 @@ class mindEventCalendar {
         }
 
         $this->show_past_events = ($display !== false);
+    }
+
+    /**
+     * Whether a list stacks each event's dates: a card for its next date,
+     * with a button that unfolds the rest under it. Off by default, a card
+     * for every date.
+     */
+    public function set_stack_recurring($stack) {
+        $this->stack_recurring = (bool) $stack;
     }
 
     /**
@@ -731,16 +742,19 @@ class mindEventCalendar {
     }
 
     /**
-     * "20 dates", or "12 more dates" on a next-month button. Filter
-     * 'mindevents_occurrence_count_label' to name them, e.g. "20
-     * performances".
+     * "20 dates", or "12 more dates" on a next-month button or a stacked
+     * event's button. Filter 'mindevents_occurrence_count_label' to name
+     * them, e.g. "20 performances".
      *
-     * @param string $context 'run' for the run calendar's total, or
-     *                        'previous' or 'next' for a month button.
+     * @param string $context 'run' for the run calendar's total,
+     *                        'previous' or 'next' for a month button,
+     *                        'stack' for a stacked event's total, or
+     *                        'stack-more' for the button that unfolds
+     *                        its other dates.
      */
     private function occurrence_count_label($count, $context = 'run') {
-        if ($context === 'next') {
-            /* translators: %s: number of dates in the next month */
+        if ($context === 'next' || $context === 'stack-more') {
+            /* translators: %s: number of further dates, in the next month or under a stacked event */
             $label = sprintf(_n('%s more date', '%s more dates', $count, 'simple-events'), number_format_i18n($count));
         } else {
             /* translators: %s: number of dates */
@@ -830,11 +844,25 @@ class mindEventCalendar {
         $list_query = new WP_Query($args);
         $this->last_front_list_query = $list_query;
 
+        // One entry per date or, stacked, per event. The dates come in order,
+        // so an event's entry is placed at its first date in the list.
+        $entries = array();
         foreach ($list_query->posts as $event) {
             $times = mindevents_get_occurrence_times($event->ID);
-            if ($times) {
-                $this->addDailyHtml($this->get_list_item_html($event->ID), $times['start']);
+            if (!$times) {
+                continue;
             }
+
+            $key = $this->stack_recurring ? 'event-' . ((int) $event->post_parent ?: (int) $event->ID) : 'date-' . (int) $event->ID;
+            if (!isset($entries[$key])) {
+                $entries[$key] = array('start' => $times['start'], 'ids' => array());
+            }
+            $entries[$key]['ids'][] = (int) $event->ID;
+        }
+
+        foreach ($entries as $entry) {
+            $html = (count($entry['ids']) > 1) ? $this->get_list_stack_html($entry['ids']) : $this->get_list_item_html($entry['ids'][0]);
+            $this->addDailyHtml($html, $entry['start']);
         }
 
         if ($this->dailyHtml) {
@@ -1003,7 +1031,15 @@ class mindEventCalendar {
     }
 
     public function get_list_item_html($event = '', $display_link = true) {
-        $event      = absint($event);
+        return $this->list_card_html(absint($event), $display_link);
+    }
+
+    /**
+     * A date's card in a list. For the card on top of a stacked event,
+     * $stack holds the event's number of dates ('count') and the button
+     * that unfolds the rest ('toggle').
+     */
+    private function list_card_html($event, $display_link, array $stack = array()) {
         $parent_id  = (int) wp_get_post_parent_id($event);
         // A link to the page being viewed goes nowhere.
         $display_link = $display_link && !($parent_id && $parent_id === mindevents_current_event_id());
@@ -1025,6 +1061,10 @@ class mindEventCalendar {
         $html .= $this->get_event_color_bar($event);
         $html .= '<div class="mindevents-list-card__body">';
 
+        if ($stack) {
+            $html .= '<div class="mindevents-stack__head">';
+        }
+
         if ($display_link && $permalink) {
             $html .= '<a class="mindevents-list-card__title-link" href="' . esc_url($permalink) . '">';
         }
@@ -1035,7 +1075,19 @@ class mindEventCalendar {
             $html .= '</a>';
         }
 
-        $html .= '<p class="mindevents-list-card__datetime">' . esc_html($date_label) . '</p>';
+        if ($stack) {
+            $html .= '<span class="mindevents-stack__badge">';
+            $html .= '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
+            $html .= esc_html($this->occurrence_count_label($stack['count'], 'stack'));
+            $html .= '</span>';
+            $html .= '</div>';
+        }
+
+        $html .= '<p class="mindevents-list-card__datetime">';
+        if ($stack) {
+            $html .= '<span class="mindevents-stack__next">' . esc_html__('Next:', 'simple-events') . '</span> ';
+        }
+        $html .= esc_html($date_label) . '</p>';
 
         if ($location !== '') {
             $html .= '<p class="mindevents-list-card__location">' . esc_html($location) . '</p>';
@@ -1058,7 +1110,115 @@ class mindEventCalendar {
         }
         $html .= '</div>';
         $html .= '</div>';
+        $html .= $stack['toggle'] ?? '';
         $html .= '</article>';
+
+        return $html;
+    }
+
+    /**
+     * One event's dates as a stack: the card for its next date, with the
+     * edges of cards showing behind it and a button under it that unfolds
+     * its other dates. Each of those is a row with its own buttons.
+     *
+     * @param int[] $occurrence_ids The event's dates in the list, in order.
+     */
+    private function get_list_stack_html(array $occurrence_ids) {
+        $first    = (int) array_shift($occurrence_ids);
+        $title    = $this->get_occurrence_title($first);
+        $location = mindevents_get_occurrence_location($first);
+        $excerpt  = mindevents_get_occurrence_excerpt($first);
+        $dates_id = wp_unique_id('mindevents-stack-' . $first . '-');
+
+        $rows = '';
+        $peek = array();
+        foreach (array_values($occurrence_ids) as $index => $occurrence_id) {
+            $times = mindevents_get_occurrence_times($occurrence_id);
+            if (!$times) {
+                continue;
+            }
+
+            if (count($peek) < 3) {
+                $peek[] = wp_date('M j', $times['start']->getTimestamp());
+            }
+            $rows .= $this->get_stack_row_html($occurrence_id, $times, $index, $location, $excerpt);
+        }
+
+        $more      = count($occurrence_ids);
+        $peek_text = implode(' · ', $peek);
+        if ($more > count($peek)) {
+            /* translators: %s: number of further dates */
+            $peek_text .= ' · ' . sprintf(__('+%s more', 'simple-events'), number_format_i18n($more - count($peek)));
+        }
+
+        $toggle  = '<button type="button" class="mindevents-stack__toggle" aria-expanded="false" aria-controls="' . esc_attr($dates_id) . '">';
+        $toggle .= '<svg class="mindevents-stack__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+        $toggle .= '<span class="mindevents-stack__label-closed">' . esc_html($this->occurrence_count_label($more, 'stack-more')) . '</span>';
+        $toggle .= '<span class="mindevents-stack__label-open">' . esc_html__('Hide dates', 'simple-events') . '</span>';
+        // The button's name already says how many; this only shows which.
+        $toggle .= '<span class="mindevents-stack__peek" aria-hidden="true">' . esc_html($peek_text) . '</span>';
+        $toggle .= '</button>';
+
+        $html  = '<div class="mindevents-stack">';
+        $html .= '<div class="mindevents-stack__pile">';
+        $html .= $this->list_card_html($first, true, array(
+            'count'  => $more + 1,
+            'toggle' => $toggle,
+        ));
+        $html .= '</div>';
+        // Hidden until the button opens it; the script animates it open and closed.
+        $html .= '<div class="mindevents-stack__dates" id="' . esc_attr($dates_id) . '" hidden>';
+        $html .= '<div class="mindevents-stack__inner">';
+        /* translators: %s: event title */
+        $html .= '<ol class="mindevents-stack__list" aria-label="' . esc_attr(sprintf(__('More dates for %s', 'simple-events'), $title)) . '">' . $rows . '</ol>';
+        $html .= '</div>';
+        $html .= '</div>';
+        $html .= '</div>';
+
+        return $html;
+    }
+
+    /**
+     * One of a stacked event's other dates: the day, its time, and its
+     * buttons. Its location and description show only where they differ
+     * from the card's above, which the stack already shows.
+     */
+    private function get_stack_row_html($occurrence_id, array $times, $index, $stack_location, $stack_excerpt) {
+        $start     = $times['start'];
+        $end       = $times['end'];
+        $timestamp = $start->getTimestamp();
+        $location  = mindevents_get_occurrence_location($occurrence_id);
+        $excerpt   = mindevents_get_occurrence_excerpt($occurrence_id);
+        $when      = ($start->format('Y-m-d') === $end->format('Y-m-d')) ? $this->format_time_range($start, $end) : $this->format_date_range($start, $end);
+
+        // Its place in the stack staggers its entrance; past ten, all at once.
+        $html  = '<li class="mindevents-stack__row" style="--mindevents-stack-row: ' . (int) min($index, 10) . '">';
+        $html .= '<time class="mindevents-stack__date" datetime="' . esc_attr($start->format('Y-m-d')) . '">';
+        $html .= '<span class="mindevents-stack__month">' . esc_html(wp_date('M', $timestamp)) . '</span>';
+        $html .= '<span class="mindevents-stack__day">' . esc_html(wp_date('j', $timestamp)) . '</span>';
+        $html .= '<span class="mindevents-stack__year">' . esc_html(wp_date('Y', $timestamp)) . '</span>';
+        $html .= '</time>';
+
+        $html .= '<div class="mindevents-stack__when">';
+        $html .= '<strong class="mindevents-stack__weekday">' . esc_html(wp_date('l', $timestamp)) . '</strong>';
+        $html .= '<span class="mindevents-stack__time">' . esc_html($when) . '</span>';
+        if ($location !== '' && $location !== $stack_location) {
+            $html .= '<span class="mindevents-stack__location">' . esc_html($location) . '</span>';
+        }
+        if ($excerpt !== '' && $excerpt !== $stack_excerpt) {
+            $html .= '<div class="mindevents-stack__excerpt">' . wp_kses_post(wpautop($excerpt)) . '</div>';
+        }
+        $html .= '</div>';
+
+        $actions = mindevents_occurrence_actions($occurrence_id, 'list') . mindevents_ticket_button($occurrence_id);
+        if (function_exists('mindevents_get_event_add_to_calendar_links')) {
+            $actions .= mindevents_get_event_add_to_calendar_links($occurrence_id);
+        }
+        if (trim($actions) !== '') {
+            $html .= '<div class="mindevents-stack__actions">' . $actions . '</div>';
+        }
+
+        $html .= '</li>';
 
         return $html;
     }
