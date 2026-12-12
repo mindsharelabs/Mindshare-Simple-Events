@@ -51,7 +51,10 @@
     padding: 0;
 }
 
-.mindevents-shell a {
+// Links take the text colour, but not links styled as buttons: this rule
+// would outrank their own colour, leaving dark text on a dark button. The
+// :where() keeps it as easy to override as before.
+.mindevents-shell a:where(:not(.mindevents-button)) {
     color: inherit;
 }
 
