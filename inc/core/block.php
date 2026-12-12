@@ -6,7 +6,8 @@ if (!defined('ABSPATH')) {
 
 /**
  * The Events Calendar block: a list, calendar, mini calendar or run on any
- * page, of every event, the events in chosen categories, or one event.
+ * page, of every event, the events in chosen categories, or one event. A
+ * list of all events can stack each event's dates under one card.
  *
  * It is rendered on the server by the same code as the event pages. The
  * editor script in blocks/calendar/ only provides the settings and a
@@ -67,6 +68,10 @@ class mindEventsBlock {
                         'type'    => 'DATETIME',
                     ),
                 );
+            }
+            // One event's list is already one event's dates.
+            if (!$event_id && ($attributes['recurring'] ?? '') === 'stack') {
+                $calendar->set_stack_recurring(true);
             }
             $html = $calendar->get_front_list('', $args);
         } else {

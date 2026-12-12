@@ -346,6 +346,37 @@ const MINDEVENTS_PREPEND = 'mindevents_';
         $(this).attr('aria-expanded', willOpen ? 'true' : 'false');
     });
 
+    // A stacked event's button unfolds its other dates, and folds them away.
+    // As long as the stylesheet's longest open or close.
+    const STACK_MOTION_MS = 450;
+
+    $(document).on('click', '.mindevents-stack__toggle', function () {
+        const $toggle = $(this);
+        const $stack = $toggle.closest('.mindevents-stack');
+        const $dates = $stack.find('.mindevents-stack__dates').first();
+        const opening = $toggle.attr('aria-expanded') !== 'true';
+        const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : STACK_MOTION_MS;
+
+        window.clearTimeout($stack.data('stackTimer'));
+        $toggle.attr('aria-expanded', opening ? 'true' : 'false');
+
+        if (opening) {
+            $dates.prop('hidden', false);
+            // Lay it out folded first, so it animates open from there.
+            $dates.get(0).getBoundingClientRect();
+            $stack.addClass('is-open');
+            // Once open, let its Add to Calendar menus out past its edges.
+            $stack.data('stackTimer', window.setTimeout(function () {
+                $stack.addClass('is-settled');
+            }, wait));
+        } else {
+            $stack.removeClass('is-open is-settled');
+            $stack.data('stackTimer', window.setTimeout(function () {
+                $dates.prop('hidden', true);
+            }, wait));
+        }
+    });
+
     $(document).on('click', '.mindevents-calendar-event-toggle', function (event) {
         event.preventDefault();
         requestEventMeta($(this).data('eventid'), this);

@@ -170,9 +170,19 @@ the block sidebar:
 - **Display type**: calendar, list or mini calendar
 - **Event**: all events, or one event and its dates
 - **Categories**: with all events, show only those in the ticked categories
+- **Recurring events**: in a list of all events, show every date, or stack
+  each event's dates
 
 Lists and mini calendars of all events show upcoming dates only. One event
 follows its own Past Events setting.
+
+A stacked event shows once in the list, at its next date, as its usual
+card with the edges of cards showing behind it. A button under the card
+unfolds its other dates, each with its own buttons, and folds them away
+again. A date shows its own location or description only where it differs
+from the card's. The `mindevents_occurrence_count_label` filter, with the
+context `stack` or `stack-more`, words the card's "12 dates" and the
+button's "11 more dates".
 
 Theme overrides are supported with these template files:
 

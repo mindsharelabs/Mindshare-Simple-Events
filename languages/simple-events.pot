@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-27 19:00-0600\n"
+"POT-Creation-Date: 2026-12-12 10:42-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr ""
 msgid "Calendar"
 msgstr ""
 
-#: blocks/calendar/editor.js:32 inc/core/admin.php:60 inc/core/frontend.php:428
+#: blocks/calendar/editor.js:32 inc/core/admin.php:60 inc/core/frontend.php:437
 msgid "List"
 msgstr ""
 
@@ -42,26 +42,48 @@ msgstr ""
 msgid "Mini calendar"
 msgstr ""
 
-#: blocks/calendar/editor.js:40
-msgid "Event"
+#: blocks/calendar/editor.js:34 inc/core/admin.php:63
+msgid "Run (every date in one calendar)"
 msgstr ""
 
 #: blocks/calendar/editor.js:41
+msgid "Event"
+msgstr ""
+
+#: blocks/calendar/editor.js:42
 msgid "Show every event, or one event and its dates."
 msgstr ""
 
-#: blocks/calendar/editor.js:60 inc/core/frontend.php:368
-#: inc/core/frontend.php:379 inc/core/frontend.php:451 mindshare-events.php:129
+#: blocks/calendar/editor.js:52
+msgid "Recurring events"
+msgstr ""
+
+#: blocks/calendar/editor.js:53
+msgid ""
+"Stacked, an event with several dates shows once, at its next date, with a "
+"button that unfolds the rest."
+msgstr ""
+
+#: blocks/calendar/editor.js:56
+msgid "Show every date"
+msgstr ""
+
+#: blocks/calendar/editor.js:57
+msgid "Stack each event's dates"
+msgstr ""
+
+#: blocks/calendar/editor.js:75 inc/core/frontend.php:377
+#: inc/core/frontend.php:388 inc/core/frontend.php:460 mindshare-events.php:129
 msgid "Categories"
 msgstr ""
 
-#: blocks/calendar/editor.js:61
+#: blocks/calendar/editor.js:76
 msgid ""
 "Show only events in these categories. With none ticked, every event is shown."
 msgstr ""
 
 #: inc/core/admin.php:24 inc/core/post-types.php:50 inc/core/post-types.php:55
-#: templates/single-events.php:37
+#: templates/single-events.php:39
 msgid "Occurrences"
 msgstr ""
 
@@ -73,91 +95,91 @@ msgstr ""
 msgid "Display Type"
 msgstr ""
 
-#: inc/core/admin.php:69
+#: inc/core/admin.php:70
 msgid "Past Events"
 msgstr ""
 
-#: inc/core/admin.php:71
+#: inc/core/admin.php:72
 msgid "Show upcoming only"
 msgstr ""
 
-#: inc/core/admin.php:72
+#: inc/core/admin.php:73
 msgid "Show past and upcoming"
 msgstr ""
 
-#: inc/core/admin.php:76 inc/core/ajax.php:227
+#: inc/core/admin.php:77 inc/core/ajax.php:227
 msgid "Ticket Link"
 msgstr ""
 
-#: inc/core/admin.php:76
+#: inc/core/admin.php:77
 msgid ""
 "Where to buy tickets. Shown as a Buy Tickets button on each date; a date can "
 "have its own link."
 msgstr ""
 
-#: inc/core/admin.php:77
+#: inc/core/admin.php:78
 msgid "The button's text, such as RSVP. Leave blank for Buy Tickets."
 msgstr ""
 
-#: inc/core/admin.php:77
+#: inc/core/admin.php:78
 msgid "Ticket Link Text"
 msgstr ""
 
-#: inc/core/admin.php:78 inc/core/ajax.php:228
+#: inc/core/admin.php:79 inc/core/ajax.php:228
 msgid "Location"
 msgstr ""
 
-#: inc/core/admin.php:78
+#: inc/core/admin.php:79
 msgid "Optional venue or room name."
 msgstr ""
 
-#: inc/core/admin.php:79 inc/core/ajax.php:229
+#: inc/core/admin.php:80 inc/core/ajax.php:229
 msgid "Organizer Name"
 msgstr ""
 
-#: inc/core/admin.php:80 inc/core/ajax.php:230
+#: inc/core/admin.php:81 inc/core/ajax.php:230
 msgid "Organizer Title"
 msgstr ""
 
-#: inc/core/admin.php:81 inc/core/ajax.php:231
+#: inc/core/admin.php:82 inc/core/ajax.php:231
 msgid "Organizer Image"
 msgstr ""
 
-#: inc/core/admin.php:90
+#: inc/core/admin.php:91
 msgid ""
 "Click a day to add a date. Click a date to edit it, or drag it to another "
 "day."
 msgstr ""
 
-#: inc/core/admin.php:92
+#: inc/core/admin.php:93
 msgid "Previous Month"
 msgstr ""
 
-#: inc/core/admin.php:93
+#: inc/core/admin.php:94
 msgid "Next Month"
 msgstr ""
 
-#: inc/core/admin.php:99
+#: inc/core/admin.php:100
 msgid "Clear All Occurrences"
 msgstr ""
 
-#: inc/core/admin.php:172
+#: inc/core/admin.php:173
 msgid "New dates"
 msgstr ""
 
-#: inc/core/admin.php:173
+#: inc/core/admin.php:174
 msgid "Start"
 msgstr ""
 
-#: inc/core/admin.php:174
+#: inc/core/admin.php:175
 msgid "End"
 msgstr ""
 
-#: inc/core/admin.php:218
+#: inc/core/admin.php:219
 msgid "Choose image"
 msgstr ""
 
-#: inc/core/admin.php:219
+#: inc/core/admin.php:220
 msgid "Remove"
 msgstr ""
 
@@ -177,7 +199,7 @@ msgstr ""
 msgid "That occurrence date or time is not valid."
 msgstr ""
 
-#: inc/core/ajax.php:86 inc/core/events.php:940
+#: inc/core/ajax.php:86 inc/core/events.php:1390
 msgid "An occurrence at that time already exists."
 msgstr ""
 
@@ -225,160 +247,264 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: inc/core/block.php:55 inc/core/events.php:558 inc/core/events.php:583
+#: inc/core/block.php:56 inc/core/events.php:573 inc/core/events.php:876
+#: inc/core/events.php:901
 msgid "There are no upcoming events."
 msgstr ""
 
 #. translators: %s: a date, e.g. "Thursday, July 4, 2030"
-#: inc/core/events.php:235
+#: inc/core/events.php:246
 #, php-format
 msgid "Add a date on %s"
 msgstr ""
 
-#: inc/core/events.php:368
+#: inc/core/events.php:379
 msgid "Previous Week"
 msgstr ""
 
-#: inc/core/events.php:369
+#: inc/core/events.php:380
 msgid "Next Week"
 msgstr ""
 
-#: inc/core/events.php:482
+#: inc/core/events.php:519
 msgid "No events matched the current filters."
 msgstr ""
 
-#: inc/core/events.php:555
-msgid "No events matched the current view."
+#: inc/core/events.php:602
+msgid "Tap a highlighted day to see its times."
 msgstr ""
 
 #. translators: 1: a date, e.g. "Thursday, July 4, 2030", 2: number of events that day
-#: inc/core/events.php:649
+#: inc/core/events.php:683 inc/core/events.php:967
 #, php-format
 msgid "%1$s: %2$d event"
 msgid_plural "%1$s: %2$d events"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/core/events.php:664
+#. translators: 1: the first date, 2: the last date
+#: inc/core/events.php:741
+#, php-format
+msgctxt "date range"
+msgid "%1$s – %2$s"
+msgstr ""
+
+#. translators: %s: number of further dates, in the next month or under a stacked event
+#: inc/core/events.php:758
+#, php-format
+msgid "%s more date"
+msgid_plural "%s more dates"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of dates
+#: inc/core/events.php:761
+#, php-format
+msgid "%s date"
+msgid_plural "%s dates"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: first day of the gap, 2: last day of the gap
+#: inc/core/events.php:773
+#, php-format
+msgid "No dates %1$s – %2$s"
+msgstr ""
+
+#: inc/core/events.php:873
+msgid "No events matched the current view."
+msgstr ""
+
+#: inc/core/events.php:982
 msgid "Close"
 msgstr ""
 
-#: inc/core/events.php:764 inc/core/post-types.php:28
+#: inc/core/events.php:1088
+msgid "Next:"
+msgstr ""
+
+#: inc/core/events.php:1106 inc/core/post-types.php:28
 msgid "View Event"
 msgstr ""
 
-#: inc/core/events.php:802
+#. translators: %s: number of further dates
+#: inc/core/events.php:1151
+#, php-format
+msgid "+%s more"
+msgstr ""
+
+#: inc/core/events.php:1157
+msgid "Hide dates"
+msgstr ""
+
+#. translators: %s: event title
+#: inc/core/events.php:1173
+#, php-format
+msgid "More dates for %s"
+msgstr ""
+
+#: inc/core/events.php:1252
 msgid "Close event details"
 msgstr ""
 
-#: inc/core/events.php:846
+#: inc/core/events.php:1296
 msgid "Open Event Page"
 msgstr ""
 
 #. translators: %s: the date and time of an occurrence
-#: inc/core/events.php:884
+#: inc/core/events.php:1334
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
 #. translators: %s: the date and time of an occurrence
-#: inc/core/events.php:886
+#: inc/core/events.php:1336
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: inc/core/events.php:903
+#: inc/core/events.php:1353
 msgid "That occurrence does not exist."
 msgstr ""
 
-#: inc/core/events.php:922
+#: inc/core/events.php:1372
 msgid "The new occurrence date is invalid."
 msgstr ""
 
-#: inc/core/events.php:1324
+#: inc/core/events.php:1774
 msgid "Organizer"
 msgstr ""
 
 #. translators: %d: number of selected categories
-#: inc/core/frontend.php:387
+#: inc/core/frontend.php:396
 #, php-format
 msgid "%d Category"
 msgid_plural "%d Categories"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/core/frontend.php:427
+#: inc/core/frontend.php:436
 msgid "Event views"
 msgstr ""
 
-#: inc/core/frontend.php:428
+#: inc/core/frontend.php:437
 msgid "Month"
 msgstr ""
 
-#: inc/core/frontend.php:428
+#: inc/core/frontend.php:437
 msgid "Week"
 msgstr ""
 
-#: inc/core/frontend.php:443
+#: inc/core/frontend.php:452
 msgid "Filters"
 msgstr ""
 
-#: inc/core/frontend.php:468
+#: inc/core/frontend.php:477
 msgid "Search events"
 msgstr ""
 
-#: inc/core/frontend.php:469
+#: inc/core/frontend.php:478
 msgid "Search event title"
 msgstr ""
 
-#: inc/core/frontend.php:473
+#: inc/core/frontend.php:482
 msgid "Apply"
 msgstr ""
 
-#: inc/core/frontend.php:474
+#: inc/core/frontend.php:483
 msgid "Reset"
 msgstr ""
 
-#: inc/core/frontend.php:516
+#: inc/core/frontend.php:525
 msgid "Previous"
 msgstr ""
 
-#: inc/core/frontend.php:517
+#: inc/core/frontend.php:526
 msgid "Next"
 msgstr ""
 
-#: inc/core/frontend.php:524
+#: inc/core/frontend.php:533
 msgid "Event list pagination"
 msgstr ""
 
 #. translators: %s: date of the event's next occurrence
-#: inc/core/frontend.php:564
+#: inc/core/frontend.php:573
 #, php-format
 msgid "Next occurrence: %s"
 msgstr ""
 
-#: inc/core/frontend.php:584
+#: inc/core/frontend.php:593
 msgid "Subscribe to Calendar Feed"
 msgstr ""
 
-#: inc/core/frontend.php:810
+#: inc/core/frontend.php:819
 msgid "Add to Calendar"
 msgstr ""
 
-#: inc/core/frontend.php:814
+#: inc/core/frontend.php:823
 msgid "Google Calendar"
 msgstr ""
 
-#: inc/core/frontend.php:815
+#: inc/core/frontend.php:824
 msgid "Apple / Outlook (.ics)"
 msgstr ""
 
-#: inc/core/frontend.php:816
+#: inc/core/frontend.php:825
 msgid "Yahoo Calendar"
 msgstr ""
 
 #: inc/core/helpers.php:444
 msgid "Buy Tickets"
+msgstr ""
+
+#: inc/core/helpers.php:570
+msgid "Buttons and Links"
+msgstr ""
+
+#: inc/core/helpers.php:571
+msgid "Buttons, links, the chosen view and each date's mark on the calendar."
+msgstr ""
+
+#: inc/core/helpers.php:576
+msgid "Buttons and Links, Pointed At"
+msgstr ""
+
+#: inc/core/helpers.php:577
+msgid ""
+"The same, while pointed at or pressed. A darker shade of the one above works "
+"well."
+msgstr ""
+
+#: inc/core/helpers.php:582
+msgid "Highlight"
+msgstr ""
+
+#: inc/core/helpers.php:583
+msgid "Today on the calendar, and the Apply button in the filters."
+msgstr ""
+
+#: inc/core/helpers.php:588
+msgid "Text"
+msgstr ""
+
+#: inc/core/helpers.php:589
+msgid "Event titles, dates and headings."
+msgstr ""
+
+#: inc/core/helpers.php:594
+msgid "Secondary Text"
+msgstr ""
+
+#: inc/core/helpers.php:595
+msgid "Times, weekday names and other smaller text."
+msgstr ""
+
+#: inc/core/helpers.php:600
+msgid "Borders"
+msgstr ""
+
+#: inc/core/helpers.php:601
+msgid "Lines around calendar days, cards and buttons."
 msgstr ""
 
 #: inc/core/installer.php:36
@@ -517,7 +643,7 @@ msgstr[1] ""
 msgid "These occurrences cannot be migrated and are left as they are:"
 msgstr ""
 
-#: inc/core/options.php:20 inc/core/options.php:99
+#: inc/core/options.php:20 inc/core/options.php:134
 msgid "Simple Events Settings"
 msgstr ""
 
@@ -557,8 +683,18 @@ msgstr ""
 msgid "Default End Time"
 msgstr ""
 
+#: inc/core/options.php:87
+msgid "Colors"
+msgstr ""
+
+#: inc/core/options.php:89
+msgid ""
+"The colors of the calendars, lists and buttons on event pages and in the "
+"calendar block. Leave one empty to use its default."
+msgstr ""
+
 #. translators: %s: link to the General Settings screen
-#: inc/core/options.php:109
+#: inc/core/options.php:144
 #, php-format
 msgid ""
 "Your site uses a fixed UTC offset, which does not change for daylight saving "
@@ -566,7 +702,7 @@ msgid ""
 "in %s instead."
 msgstr ""
 
-#: inc/core/options.php:110
+#: inc/core/options.php:145
 msgid "General Settings"
 msgstr ""
 
@@ -748,8 +884,8 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: templates/archive-events.php:32 templates/single-events.php:44
-#: templates/single-events.php:51
+#: templates/archive-events.php:32 templates/single-events.php:46
+#: templates/single-events.php:53 templates/single-events.php:60
 msgid "Event Schedule"
 msgstr ""
 

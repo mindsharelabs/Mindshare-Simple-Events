@@ -51,7 +51,10 @@
     padding: 0;
 }
 
-.mindevents-shell a {
+// Links take the text colour, but not links styled as buttons: this rule
+// would outrank their own colour, leaving dark text on a dark button. The
+// :where() keeps it as easy to override as before.
+.mindevents-shell a:where(:not(.mindevents-button)) {
     color: inherit;
 }
 
@@ -590,6 +593,274 @@
     gap: 0.7rem;
     overflow: visible;
     position: relative;
+}
+
+/*
+ * A stacked event in a list: the card for its next date, with the edges of
+ * two cards showing behind it, and its other dates folded under it. The
+ * script opens and closes it (.is-open), then lets menus out past its
+ * edges once it has opened (.is-settled).
+ */
+$mindevents-stack-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+.mindevents-stack__pile {
+    margin-bottom: 14px;
+    position: relative;
+    transition: margin-bottom 360ms $mindevents-stack-ease;
+    // Above the dates under it, so its own Add to Calendar menu opens over them.
+    z-index: 1;
+}
+
+.mindevents-stack__pile::before,
+.mindevents-stack__pile::after {
+    background: var(--mindevents-surface-strong);
+    border: 1px solid var(--mindevents-border);
+    border-radius: var(--mindevents-radius);
+    content: "";
+    height: 1.5rem;
+    position: absolute;
+    transition: opacity 220ms ease, transform 360ms $mindevents-stack-ease;
+    z-index: -1;
+}
+
+.mindevents-stack__pile::before {
+    bottom: -7px;
+    left: 10px;
+    right: 10px;
+}
+
+// The card at the back, behind the one between.
+.mindevents-stack__pile::after {
+    background: color-mix(in srgb, var(--mindevents-ink) 3%, var(--mindevents-surface-strong));
+    bottom: -14px;
+    left: 20px;
+    right: 20px;
+    z-index: -2;
+}
+
+.mindevents-stack.is-open .mindevents-stack__pile {
+    margin-bottom: 0;
+}
+
+.mindevents-stack.is-open .mindevents-stack__pile::before,
+.mindevents-stack.is-open .mindevents-stack__pile::after {
+    opacity: 0;
+    transform: translateY(-14px);
+}
+
+.mindevents-stack__head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+}
+
+.mindevents-stack__badge {
+    align-items: center;
+    border: 1px solid var(--mindevents-border);
+    color: var(--mindevents-muted);
+    display: inline-flex;
+    font-size: 0.78rem;
+    font-weight: 600;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    white-space: nowrap;
+}
+
+.mindevents-stack__next {
+    color: var(--mindevents-ink);
+    font-weight: 700;
+}
+
+.mindevents-stack__toggle {
+    align-items: center;
+    appearance: none;
+    background: color-mix(in srgb, var(--mindevents-ink) 3%, var(--mindevents-surface-strong));
+    border: 0;
+    border-top: 1px solid var(--mindevents-border);
+    color: var(--mindevents-accent-dark);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.1rem;
+    text-align: left;
+    width: 100%;
+}
+
+.mindevents-stack__toggle:hover {
+    background: color-mix(in srgb, var(--mindevents-ink) 6%, var(--mindevents-surface-strong));
+}
+
+.mindevents-stack__toggle:focus-visible {
+    outline: 2px solid var(--mindevents-accent);
+    outline-offset: -2px;
+}
+
+.mindevents-stack__chevron {
+    flex: none;
+    transition: transform 300ms ease;
+}
+
+.mindevents-stack__toggle[aria-expanded="true"] .mindevents-stack__chevron {
+    transform: rotate(180deg);
+}
+
+.mindevents-stack__label-open,
+.mindevents-stack__toggle[aria-expanded="true"] .mindevents-stack__label-closed,
+.mindevents-stack__toggle[aria-expanded="true"] .mindevents-stack__peek {
+    display: none;
+}
+
+.mindevents-stack__toggle[aria-expanded="true"] .mindevents-stack__label-open {
+    display: inline;
+}
+
+.mindevents-stack__peek {
+    color: var(--mindevents-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-left: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// Opens from no height to its full height.
+.mindevents-stack__dates {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 420ms $mindevents-stack-ease;
+}
+
+.mindevents-stack__dates[hidden] {
+    display: none;
+}
+
+.mindevents-stack.is-open .mindevents-stack__dates {
+    grid-template-rows: 1fr;
+}
+
+.mindevents-stack__inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.mindevents-stack.is-settled .mindevents-stack__inner {
+    overflow: visible;
+}
+
+.mindevents-stack__list {
+    border-left: 2px solid var(--mindevents-border);
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0 0 0 1.25rem;
+    padding: 0.75rem 0 0.25rem 1.25rem;
+}
+
+// Each row slides down into place after the one above it.
+.mindevents-stack__row {
+    align-items: center;
+    background: var(--mindevents-surface);
+    border: 1px solid var(--mindevents-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin: 0;
+    opacity: 0;
+    padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+    transform: translateY(-1rem) scale(0.98);
+    transition: opacity 240ms ease, transform 360ms $mindevents-stack-ease;
+}
+
+.mindevents-stack.is-open .mindevents-stack__row {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(60ms + var(--mindevents-stack-row, 0) * 35ms);
+}
+
+.mindevents-stack__date {
+    background: color-mix(in srgb, var(--mindevents-ink) 4%, transparent);
+    display: grid;
+    flex: 0 0 4rem;
+    justify-items: center;
+    line-height: 1.15;
+    padding: 0.4rem 0;
+}
+
+.mindevents-stack__month {
+    color: var(--mindevents-accent-dark);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.mindevents-stack__day {
+    color: var(--mindevents-ink);
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.mindevents-stack__year {
+    color: var(--mindevents-muted);
+    font-size: 0.72rem;
+}
+
+.mindevents-stack__when {
+    color: var(--mindevents-ink);
+    display: grid;
+    // Narrow enough to stay beside the date on a phone; the buttons wrap below.
+    flex: 1 1 8rem;
+    font-size: 0.94rem;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.mindevents-stack__time,
+.mindevents-stack__location,
+.mindevents-stack__excerpt {
+    color: var(--mindevents-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.mindevents-stack__excerpt > :first-child {
+    margin-top: 0;
+}
+
+.mindevents-stack__excerpt > :last-child {
+    margin-bottom: 0;
+}
+
+.mindevents-stack__actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    position: relative;
+}
+
+.mindevents-stack__actions .mindevents-button {
+    font-size: 0.88rem;
+    padding: 0.6rem 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mindevents-stack__pile,
+    .mindevents-stack__pile::before,
+    .mindevents-stack__pile::after,
+    .mindevents-stack__chevron,
+    .mindevents-stack__dates,
+    .mindevents-stack__row {
+        transition: none;
+    }
 }
 
 .mindevents-organizer {
@@ -1419,6 +1690,21 @@ body.mindevents-has-modal {
         min-width: 0;
         right: auto;
         width: 100%;
+    }
+
+    // A stacked date's button is not full width, so its menu sets its own.
+    .mindevents-stack__actions .add-to-calendar-menu {
+        min-width: 15rem;
+        width: auto;
+    }
+
+    .mindevents-stack__peek {
+        display: none;
+    }
+
+    .mindevents-stack__list {
+        margin-left: 0.6rem;
+        padding-left: 0.75rem;
     }
 
     .mindevents-organizer {

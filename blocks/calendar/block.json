@@ -22,6 +22,11 @@
         "event": {
             "type": "integer",
             "default": 0
+        },
+        "recurring": {
+            "type": "string",
+            "enum": ["every", "stack"],
+            "default": "every"
         }
     },
     "supports": {
